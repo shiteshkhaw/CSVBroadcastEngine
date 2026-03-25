@@ -12,7 +12,8 @@ import {
   CheckCircle,
   AlertCircle,
   Link as LinkIcon,
-  ArrowRight
+  ArrowRight,
+  MessageCircle
 } from 'lucide-react';
 
 export default function App() {
@@ -132,16 +133,12 @@ export default function App() {
       const formData = new FormData();
       formData.append("data", file, file.name);
 
-      // Use no-cors to bypass CORS restrictions.
-      // The CSV data reaches n8n and the workflow processes it.
       await fetch(webhookUrl, {
         method: 'POST',
         mode: 'no-cors',
         body: formData,
       });
 
-      // With no-cors we get an opaque response (can't read status),
-      // but if fetch didn't throw, the request was sent successfully.
       triggerPopup(
         'Broadcast Initiated',
         'Your contact list has been successfully transmitted to the automation engine.',
@@ -162,145 +159,179 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f9f8f6] text-[#1a1a1a] font-sans selection:bg-[#1a1a1a] selection:text-white pb-20">
-      {/* Header */}
-      <header className="pt-16 pb-12 text-center px-6">
-        <h1 className="font-serif text-4xl md:text-5xl font-semibold tracking-tight text-[#1a1a1a] mb-3">
-          Makhija Quantum AI
-        </h1>
-        <div className="flex items-center justify-center gap-4">
-          <div className="h-[1px] w-12 bg-[#d1cdc7]"></div>
-          <p className="text-xs uppercase tracking-[0.2em] text-[#666666] font-medium">
-            Broadcast Engine
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-emerald-500/30 selection:text-emerald-200 relative overflow-hidden flex flex-col">
+      {/* Background Effects */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/10 blur-[120px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none mix-blend-overlay" />
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 z-10 w-full max-w-4xl mx-auto space-y-12">
+        
+        {/* Header */}
+        <header className="text-center space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-white/5 border border-white/10 shadow-2xl backdrop-blur-xl mb-4">
+            <MessageCircle className="w-8 h-8 text-emerald-400" />
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-200 to-zinc-500 pb-2">
+            CSV WhatsApp Broadcast Engine
+          </h1>
+          <p className="text-zinc-400 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+            Upload your contacts, connect to your automation webhook, and launch high-volume WhatsApp campaigns instantly.
           </p>
-          <div className="h-[1px] w-12 bg-[#d1cdc7]"></div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Container */}
-      <main className="max-w-2xl mx-auto px-6">
-        <div className="bg-white p-8 md:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#e5e0d8]">
-
-          {/* Step 1: Webhook Configuration */}
-          <section className="mb-12">
-            <div className="flex items-center gap-4 mb-6">
-              <span className="flex items-center justify-center w-8 h-8 rounded-full border border-[#1a1a1a] text-[#1a1a1a] text-sm font-serif italic">1</span>
-              <h2 className="font-serif text-2xl text-[#1a1a1a]">System Connection</h2>
+        {/* Console Container */}
+        <div className="w-full grid gap-8 md:grid-cols-2 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-150">
+          
+          {/* Step 1: Webhook */}
+          <section className="bg-white/[0.02] border border-white/10 rounded-3xl p-8 backdrop-blur-xl shadow-2xl hover:bg-white/[0.03] transition-colors duration-500 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
+              <LinkIcon className="w-24 h-24 text-zinc-500 rotate-12" />
             </div>
-
-            <div className="space-y-4 pl-12">
-              <label className="block text-xs text-[#666666] uppercase tracking-wider font-medium">n8n Webhook Endpoint</label>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <LinkIcon className="h-4 w-4 text-[#999999]" />
-                  </div>
-                  <input
-                    type="url"
-                    value={webhookUrl}
-                    onChange={(e) => {
-                      setWebhookUrl(e.target.value);
-                      setConnectionStatus('idle');
-                    }}
-                    placeholder="https://your-n8n-instance.com/webhook/..."
-                    className="w-full pl-11 pr-4 py-3 bg-[#f9f8f6] border border-[#e5e0d8] focus:border-[#1a1a1a] focus:ring-1 focus:ring-[#1a1a1a] outline-none transition-all text-[#1a1a1a] placeholder-[#999999] text-sm"
-                  />
+            
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white/10 text-white font-medium text-sm shadow-inner ring-1 ring-white/20">
+                  1
                 </div>
-                <button
-                  onClick={testConnection}
-                  disabled={isTesting || !webhookUrl}
-                  className="px-6 py-3 bg-white border border-[#1a1a1a] text-[#1a1a1a] text-xs uppercase tracking-widest hover:bg-[#1a1a1a] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap flex items-center justify-center min-w-[180px]"
-                >
-                  {isTesting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Test Connection'}
-                </button>
+                <h2 className="text-xl font-semibold text-white">System Connection</h2>
               </div>
-              {connectionStatus === 'success' && (
-                <p className="text-sm text-green-700 flex items-center gap-2 mt-2 animate-in fade-in">
-                  <CheckCircle className="w-4 h-4" /> Connection verified and active
-                </p>
-              )}
+
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold text-zinc-500 uppercase tracking-widest pl-1">n8n Webhook Endpoint</label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                      <LinkIcon className="h-4 w-4 text-zinc-500" />
+                    </div>
+                    <input
+                      type="url"
+                      value={webhookUrl}
+                      onChange={(e) => {
+                        setWebhookUrl(e.target.value);
+                        setConnectionStatus('idle');
+                      }}
+                      placeholder="https://your-n8n-instance.com/..."
+                      className="w-full pl-11 pr-4 py-3.5 bg-zinc-900/50 border border-white/10 rounded-xl focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder-zinc-600 text-sm shadow-inner"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <button
+                    onClick={testConnection}
+                    disabled={isTesting || !webhookUrl}
+                    className="px-6 py-3 rounded-xl font-medium text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2
+                      bg-white text-zinc-950 hover:bg-zinc-200 shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_25px_rgba(255,255,255,0.2)]"
+                  >
+                    {isTesting ? (
+                      <><Loader2 className="w-4 h-4 animate-spin" /> Verifying...</>
+                    ) : (
+                      'Test Connection'
+                    )}
+                  </button>
+                  
+                  {connectionStatus === 'success' && (
+                    <div className="flex items-center gap-2 text-sm text-emerald-400 font-medium animate-in slide-in-from-left-4 fade-in">
+                      <CheckCircle className="w-4 h-4" /> Configured
+                    </div>
+                  )}
+                  {connectionStatus === 'error' && (
+                    <div className="flex items-center gap-2 text-sm text-red-400 font-medium animate-in slide-in-from-left-4 fade-in">
+                      <AlertCircle className="w-4 h-4" /> Error
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </section>
 
-          <div className="h-[1px] w-full bg-[#f0ede8] mb-12"></div>
-
-          {/* Step 2: File Upload */}
-          <section className="mb-12">
-            <div className="flex items-center gap-4 mb-6">
-              <span className="flex items-center justify-center w-8 h-8 rounded-full border border-[#1a1a1a] text-[#1a1a1a] text-sm font-serif italic">2</span>
-              <h2 className="font-serif text-2xl text-[#1a1a1a]">Data Source</h2>
+          {/* Step 2: Data Source */}
+          <section className="bg-white/[0.02] border border-white/10 rounded-3xl p-8 backdrop-blur-xl shadow-2xl hover:bg-white/[0.03] transition-colors duration-500 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
+              <FileText className="w-24 h-24 text-zinc-500 -rotate-12" />
             </div>
 
-            <div className="pl-12">
-              {!file ? (
-                <div
-                  className={`relative border border-dashed p-10 text-center transition-all duration-300 cursor-pointer
-                    ${dragActive
-                      ? 'border-[#1a1a1a] bg-[#f9f8f6]'
-                      : 'border-[#d1cdc7] hover:border-[#1a1a1a] hover:bg-[#f9f8f6]'
-                    }`}
-                  onDragEnter={handleDrag}
-                  onDragLeave={handleDrag}
-                  onDragOver={handleDrag}
-                  onDrop={handleDrop}
-                  onClick={() => inputRef.current?.click()}
-                >
-                  <input
-                    ref={inputRef}
-                    type="file"
-                    accept=".csv,text/csv"
-                    onChange={handleFileSelect}
-                    className="hidden"
-                  />
-                  <div className="w-12 h-12 bg-white border border-[#e5e0d8] rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
-                    <UploadCloud className="w-5 h-5 text-[#1a1a1a]" />
-                  </div>
-                  <h3 className="font-serif text-lg text-[#1a1a1a] mb-1">Upload Contact List</h3>
-                  <p className="text-sm text-[#666666]">Drag and drop your CSV file, or click to browse</p>
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white/10 text-white font-medium text-sm shadow-inner ring-1 ring-white/20">
+                  2
                 </div>
-              ) : (
-                <div className="border border-[#e5e0d8] p-6 flex items-center justify-between bg-[#f9f8f6]">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-white border border-[#e5e0d8] flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[#1a1a1a]" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-[#1a1a1a]">{file.name}</p>
-                      <p className="text-xs text-[#666666] mt-1">{(file.size / 1024).toFixed(1)} KB</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={removeFile}
-                    disabled={loading}
-                    className="p-2 text-[#999999] hover:text-[#1a1a1a] transition-colors disabled:opacity-50"
+                <h2 className="text-xl font-semibold text-white">Data Source</h2>
+              </div>
+
+              <div className="flex-1 flex flex-col justify-center">
+                {!file ? (
+                  <div
+                    className={`relative border border-dashed rounded-2xl p-8 text-center transition-all duration-300 cursor-pointer flex flex-col items-center justify-center
+                      ${dragActive
+                        ? 'border-emerald-500/50 bg-emerald-500/5'
+                        : 'border-white/10 hover:border-white/30 hover:bg-white/5'
+                      }`}
+                    onDragEnter={handleDrag}
+                    onDragLeave={handleDrag}
+                    onDragOver={handleDrag}
+                    onDrop={handleDrop}
+                    onClick={() => inputRef.current?.click()}
                   >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-              )}
+                    <input
+                      ref={inputRef}
+                      type="file"
+                      accept=".csv,text/csv"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                    />
+                    <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-4 text-zinc-400 shadow-inner group-hover:text-white group-hover:scale-110 transition-all">
+                      <UploadCloud className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-sm font-medium text-white mb-1">Select Contact List</h3>
+                    <p className="text-xs text-zinc-500">Drag & drop your CSV file</p>
+                  </div>
+                ) : (
+                  <div className="border border-emerald-500/30 rounded-2xl p-6 bg-emerald-500/5 flex items-center justify-between group/file">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-emerald-500/20 border border-emerald-500/30 rounded-xl flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-emerald-400" />
+                      </div>
+                      <div className="overflow-hidden">
+                        <p className="text-sm font-medium text-white truncate max-w-[150px] sm:max-w-xs">{file.name}</p>
+                        <p className="text-xs text-emerald-400/70 mt-1">{(file.size / 1024).toFixed(1)} KB • CSV Format</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={removeFile}
+                      disabled={loading}
+                      className="p-2.5 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all disabled:opacity-50 shrink-0"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </section>
 
           {/* Step 3: Action */}
-          <section className="pl-12">
+          <section className="md:col-span-2 mt-4">
             <button
               onClick={submitBroadcast}
               disabled={!file || connectionStatus !== 'success' || loading}
-              className={`w-full py-4 px-6 text-xs uppercase tracking-[0.2em] font-medium transition-all flex items-center justify-center gap-3
+              className={`w-full py-5 px-6 rounded-2xl font-bold tracking-wide transition-all duration-500 flex items-center justify-center gap-3 text-sm
                 ${(!file || connectionStatus !== 'success')
-                  ? 'bg-[#f0ede8] text-[#999999] cursor-not-allowed border border-[#e5e0d8]'
-                  : 'bg-[#1a1a1a] text-white hover:bg-[#333333] shadow-[0_4px_14px_0_rgb(0,0,0,0.1)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.15)]'
+                  ? 'bg-white/5 text-zinc-500 cursor-not-allowed border border-white/5'
+                  : 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.3)] hover:shadow-[0_0_40px_rgba(16,185,129,0.5)] scale-100 hover:scale-[1.01]'
                 }`}
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Transmitting...
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Transmitting Payload...
                 </>
               ) : (
                 <>
-                  Launch Broadcast
-                  <ArrowRight className="w-4 h-4" />
+                  Engage Broadcast Sequence
+                  <ArrowRight className="w-5 h-5 ml-2" />
                 </>
               )}
             </button>
@@ -309,36 +340,51 @@ export default function App() {
         </div>
       </main>
 
-      {/* Popup Modal */}
+      {/* Footer */}
+      <footer className="w-full text-center pb-8 z-10 animate-in fade-in duration-1000 delay-500">
+        <p className="text-zinc-600 text-xs font-medium uppercase tracking-[0.2em]">
+          by shitesh khaw
+        </p>
+      </footer>
+
+      {/* Modal Overlay Component */}
       {showPopup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1a1a1a]/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white p-8 md:p-10 max-w-sm w-full shadow-2xl border border-[#e5e0d8] relative animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-xl animate-in fade-in duration-200 ease-out">
+          <div className="bg-zinc-900 border border-white/10 p-8 sm:p-10 max-w-sm w-full rounded-3xl shadow-2xl relative animate-in zoom-in-95 duration-300 ease-out">
             <button
               onClick={() => setShowPopup(false)}
-              className="absolute top-4 right-4 text-[#999999] hover:text-[#1a1a1a] transition-colors"
+              className="absolute top-5 right-5 text-zinc-500 hover:text-white transition-colors bg-white/5 hover:bg-white/10 p-2 rounded-full"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
 
-            <div className="flex flex-col items-center text-center">
-              <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-6 border ${popupContent.type === 'success' ? 'bg-[#f0fdf4] border-[#bbf7d0]' : 'bg-[#fef2f2] border-[#fecaca]'}`}>
+            <div className="flex flex-col items-center text-center mt-2">
+              <div className={`w-20 h-20 rounded-2xl flex items-center justify-center mb-8 border relative ${
+                popupContent.type === 'success' 
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                  : 'bg-red-500/10 border-red-500/20 text-red-400'
+              }`}>
+                {/* Glow ring */}
+                <div className={`absolute inset-0 rounded-2xl blur-xl opacity-50 ${
+                  popupContent.type === 'success' ? 'bg-emerald-500/30' : 'bg-red-500/30'
+                }`} />
                 {popupContent.type === 'success' ? (
-                  <CheckCircle className="w-8 h-8 text-green-700" />
+                  <CheckCircle className="w-10 h-10 relative z-10" />
                 ) : (
-                  <AlertCircle className="w-8 h-8 text-red-700" />
+                  <AlertCircle className="w-10 h-10 relative z-10" />
                 )}
               </div>
 
-              <h3 className="font-serif text-2xl text-[#1a1a1a] mb-3">{popupContent.title}</h3>
-              <p className="text-sm text-[#666666] leading-relaxed mb-8">
+              <h3 className="text-2xl font-bold text-white mb-3 tracking-tight">{popupContent.title}</h3>
+              <p className="text-sm text-zinc-400 leading-relaxed mb-8 px-4">
                 {popupContent.desc}
               </p>
 
               <button
                 onClick={() => setShowPopup(false)}
-                className="w-full py-3 bg-[#1a1a1a] text-white text-xs uppercase tracking-widest hover:bg-[#333333] transition-colors"
+                className="w-full py-3.5 bg-white text-zinc-950 font-semibold rounded-xl hover:bg-zinc-200 transition-colors shadow-[0_0_20px_rgba(255,255,255,0.1)]"
               >
-                Continue
+                Acknowledge
               </button>
             </div>
           </div>
